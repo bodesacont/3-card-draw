@@ -2,237 +2,180 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Pixel Card Showdown</title>
+<title>Retro Card Showdown</title>
+
 <style>
-:root {
- --table:#145214;
- --bg:#0b0b0b;
- --panel:#1a1a1a;
- --accent:#e10600;
-}
+/* ===== RETRO BASE ===== */
 body {
- margin:0;
- background:var(--bg);
- font-family:monospace;
- color:white;
- display:flex;
- justify-content:center;
- align-items:center;
- height:100vh;
+  margin: 0;
+  background: #ffffff;
+  font-family: "Courier New", monospace;
+  image-rendering: pixelated;
 }
-.hidden{display:none;}
-button{
- width:100%;
- padding:10px;
- margin-top:6px;
- background:var(--accent);
- border:3px solid #000;
- color:white;
- cursor:pointer;
+
+#screen {
+  width: 900px;
+  height: 600px;
+  margin: auto;
+  position: relative;
+  background: #ffffff;
+  border: 8px solid #000;
 }
-.panel{
- width:560px;
- background:var(--panel);
- border:4px solid #000;
- padding:12px;
+
+/* ===== UI ===== */
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #fff;
+  border: 4px solid #000;
+  padding: 8px;
+  font-size: 14px;
 }
-.table{
- background:var(--table);
- padding:10px;
- border:4px solid #062b06;
+
+button {
+  font-family: inherit;
+  font-size: 14px;
+  background: #fff;
+  border: 3px solid #000;
+  padding: 4px 8px;
+  cursor: pointer;
 }
-.player{
- display:flex;
- align-items:center;
- justify-content:space-between;
- background:#222;
- margin-bottom:6px;
- padding:6px;
- border:2px solid #000;
+button:hover {
+  background: #000;
+  color: #fff;
 }
-.sprite{
- width:24px;height:24px;image-rendering:pixelated;
+
+/* ===== TABLE ===== */
+#table {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 300px;
+  transform: translate(-50%, -50%);
+  background: #1f7a1f;
+  border: 6px solid #000;
+  border-radius: 50%;
 }
-.male{background:linear-gradient(#666 50%,#333 50%);}
-.female{
- background:
- linear-gradient(#000 30%,transparent 30%),
- linear-gradient(#f3cfa0 100%,#f3cfa0);
+
+/* ===== CARDS ===== */
+.card {
+  position: absolute;
+  width: 48px;
+  height: 64px;
+  background: #fff;
+  border: 3px solid #000;
+  font-size: 16px;
+  text-align: center;
+  line-height: 64px;
 }
-.boss{
- background:linear-gradient(#800 50%,#300 50%);
+
+/* ===== PLAYERS ===== */
+.player {
+  position: absolute;
+  width: 64px;
+  text-align: center;
+  font-size: 12px;
 }
-.card{
- display:inline-block;
- width:32px;height:44px;
- background:#111;
- border:2px solid #000;
- margin-right:4px;
- animation:flip .4s steps(1);
+
+.sprite {
+  width: 32px;
+  height: 32px;
+  margin: auto;
+  border: 3px solid #000;
+  background: #ccc;
 }
-@keyframes flip{
- from{transform:rotateY(90deg);}
- to{transform:rotateY(0);}
+
+/* Male / Female pixel silhouettes */
+.male {
+  background:
+    linear-gradient(#000 30%, transparent 30%),
+    linear-gradient(#777 100%, #777);
 }
+
+.female {
+  background:
+    linear-gradient(#000 45%, transparent 45%),
+    linear-gradient(#f2c9a0 100%, #f2c9a0);
+}
+
+/* ===== PLAYER POSITIONS ===== */
+#you    { bottom: 20px; left: 50%; transform: translateX(-50%); }
+#ai1    { top: 20px; left: 50%; transform: translateX(-50%); }
+#ai2    { left: 40px; top: 50%; transform: translateY(-50%); }
+#ai3    { right: 40px; top: 50%; transform: translateY(-50%); }
+
+/* ===== THEMES ===== */
+.theme-green  { --felt:#1f7a1f; }
+.theme-black  { background:#000; color:#fff; }
+.theme-blue   { --felt:#0033aa; }
+.theme-yellow { background:#ff0; }
+
 </style>
 </head>
+
 <body>
 
-<!-- HUB -->
-<div id="hub" class="panel">
- <h1>PIXEL CARD HUB</h1>
- <button onclick="startGame()">PLAY</button>
- <button onclick="showStats()">STATS</button>
- <button onclick="showChars()">CHARACTER</button>
- <button onclick="toggleMusic()">MUSIC</button>
- <div id="stats" class="hidden"></div>
- <div id="chars" class="hidden"></div>
-</div>
+<div id="screen">
 
-<!-- GAME -->
-<div id="game" class="panel hidden">
- <h2>THREE CARD SHOWDOWN</h2>
- <div id="players" class="table"></div>
- <button onclick="playRound()">DEAL (1 TOKEN)</button>
- <button onclick="backHub()">EXIT</button>
+  <div id="ui">
+    Tokens: <span id="tokens">25</span><br>
+    Level: <span id="level">1</span><br><br>
+    <button onclick="deal()">DEAL</button>
+    <button onclick="switchTheme()">THEME</button>
+  </div>
+
+  <!-- TABLE -->
+  <div id="table">
+    <div class="card" style="left: 200px; top: 120px;">A♠</div>
+    <div class="card" style="left: 250px; top: 120px;">7♥</div>
+    <div class="card" style="left: 300px; top: 120px;">7♦</div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="player" id="you">
+    <div class="sprite male"></div>
+    YOU
+  </div>
+
+  <div class="player" id="ai1">
+    <div class="sprite female"></div>
+    AI
+  </div>
+
+  <div class="player" id="ai2">
+    <div class="sprite male"></div>
+    AI
+  </div>
+
+  <div class="player" id="ai3">
+    <div class="sprite female"></div>
+    AI
+  </div>
+
 </div>
 
 <script>
-/* ---------- SAVE / LOAD ---------- */
-let save = JSON.parse(localStorage.getItem("showdown")) || {
- xp:0, lvl:1, streak:0, char:"male"
-};
-let {xp,lvl,streak,char} = save;
+let theme = 0;
+const themes = [
+  "#1f7a1f", // green
+  "#0033aa", // blue
+  "#000000", // black
+  "#005500"  // dark green
+];
 
-function saveGame(){
- localStorage.setItem("showdown",
-  JSON.stringify({xp,lvl,streak,char})
- );
+function switchTheme() {
+  theme = (theme + 1) % themes.length;
+  document.getElementById("table").style.background = themes[theme];
 }
 
-/* ---------- MUSIC ---------- */
-let audioCtx, osc, musicOn=false;
-function toggleMusic(){
- if(musicOn){
-  osc.stop(); musicOn=false;
- } else {
-  audioCtx=new AudioContext();
-  osc=audioCtx.createOscillator();
-  osc.type="square";
-  osc.frequency.value=140;
-  osc.connect(audioCtx.destination);
-  osc.start();
-  musicOn=true;
- }
-}
-
-/* ---------- HUB ---------- */
-function startGame(){
- document.getElementById("hub").classList.add("hidden");
- document.getElementById("game").classList.remove("hidden");
- setupPlayers();
- render();
-}
-function backHub(){
- saveGame();
- document.getElementById("game").classList.add("hidden");
- document.getElementById("hub").classList.remove("hidden");
-}
-function showStats(){
- let s=document.getElementById("stats");
- s.innerHTML=`<h3>STATS</h3>
- Level: ${lvl}<br>
- XP: ${xp}<br>
- Win Streak: ${streak}<br>
- <button onclick="s.classList.add('hidden')">BACK</button>`;
- s.classList.remove("hidden");
-}
-function showChars(){
- let c=document.getElementById("chars");
- c.innerHTML=`<h3>CHARACTER</h3>
- <button onclick="selectChar('male')">MALE</button>
- <button onclick="selectChar('female')">FEMALE</button>
- <button onclick="c.classList.add('hidden')">BACK</button>`;
- c.classList.remove("hidden");
-}
-function selectChar(x){ char=x; saveGame(); }
-
-/* ---------- GAME ---------- */
-const suits=["♠","♥","♦","♣"];
-const vals=[2,3,4,5,6,7,8,9,10,11,12,13,14];
-
-let players=[];
-
-function setupPlayers(){
- players=[
-  {name:"YOU",tokens:25,avatar:char}
- ];
- if(lvl>=5){
-  players.push({name:"BOSS AI",tokens:50,avatar:"boss",boss:true});
- }
- while(players.length<4){
-  players.push({name:"AI",tokens:25,avatar:Math.random()>.5?"male":"female"});
- }
-}
-
-function deck(){
- let d=[];
- suits.forEach(s=>vals.forEach(v=>d.push({t:v+s,val:v})));
- for(let i=d.length-1;i>0;i--){
-  let j=Math.floor(Math.random()*(i+1));
-  [d[i],d[j]]=[d[j],d[i]];
- }
- return d;
-}
-
-function evalHand(c,boss){
- let v=c.map(x=>x.val).sort((a,b)=>a-b);
- let u=new Set(v).size;
- let r=1;
- if(u===1) r=4;
- else if((v[2]-v[0]===2&&u===3)||v+" "=="2,3,14") r=3;
- else if(u===2) r=2;
- if(boss && Math.random()<0.15) r++; // boss bias
- return r;
-}
-
-function playRound(){
- if(players[0].tokens<=0) return;
- let active=players.filter(p=>p.tokens>0);
- active.forEach(p=>p.tokens--);
- let d=deck();
-
- active.forEach(p=>{
-  p.cards=d.splice(0,3);
-  p.rank=evalHand(p.cards,p.boss);
- });
-
- let win=active.reduce((a,b)=>!a||b.rank>a.rank?b:a);
- win.tokens+=active.length;
-
- if(win===players[0]){
-  streak++; xp+=10+streak*2;
-  if(xp>=lvl*50) lvl++;
- } else streak=0;
-
- render();
- saveGame();
-}
-
-function render(){
- let div=document.getElementById("players");
- div.innerHTML="";
- players.forEach(p=>{
-  let el=document.createElement("div");
-  el.className="player";
-  el.innerHTML=`
-   <div class="sprite ${p.avatar}"></div>
-   <div>${(p.cards||[]).map(c=>`<div class="card">${c.t}</div>`).join("")}</div>
-   <div>${p.tokens} 🪙</div>`;
-  div.appendChild(el);
- });
+function deal() {
+  // placeholder hook for game logic
+  alert("Deal animation / logic goes here");
 }
 </script>
 
 </body>
 </html>
+
